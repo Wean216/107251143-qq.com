@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>梁未安 · 个人小站</title>
+<meta name="description" content="梁未安的个人小站：文字、照片、音乐与留言">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header>
+  <b id="siteName">梁未安</b>
+  <button id="loginBtn">作者</button>
+</header>
+
+<main>
+  <section id="home" class="page on">
+    <div class="card hero-block">
+      <div class="hero" id="heroName"></div>
+      <div class="sign" id="heroSign"></div>
+      <div class="rainbow"></div>
+      <div class="muted" id="heroDesc"></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="posts"></div>
+    <div class="card"><h3 id="noteTitle">碎碎念</h3><div id="notes"></div></div>
+    <div class="card stats" id="stats"></div>
+  </section>
+
+  <section id="grid" class="page">
+    <div class="card">
+      <h2>小格子</h2>
+      <p class="muted">点格子可看内容，作者登录后可以编辑</p>
+      <div class="grid" id="gridBox"></div>
+    </div>
+    <div class="card" id="cellEditor" hidden>
+      <h3 id="cellTitle">编辑格子</h3>
+      <label>图标<input id="cellIcon" maxlength="4" placeholder="🌿"></label>
+      <label>文字<input id="cellText" maxlength="8"></label>
+      <label>图片链接<input id="cellImage" placeholder="https://..."></label>
+      <label>跳转链接<input id="cellLink" placeholder="https://... （留空不跳）"></label>
+      <div class="row">
+        <button class="primary" id="saveCell">保存</button>
+        <button id="resetCell">恢复默认</button>
+        <button id="cancelCell">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="list" class="page">
+    <div class="card">
+      <h2 id="listTitle">全部内容</h2>
+      <div class="filters" id="listFilters"></div>
+      <div id="listBox"></div>
+    </div>
+  </section>
+
+  <section id="detail" class="page">
+    <div class="card" id="detailBox"></div>
+  </section>
+
+  <section id="music" class="page">
+    <div class="card">
+      <h2>正在听</h2>
+      <p class="muted">填音乐直链（.mp3/.m4a）可直接播放，或只放平台分享链接。</p>
+      <div id="musicBox"></div>
+    </div>
+  </section>
+
+  <section id="fav" class="page">
+    <div class="card"><h2>收藏夹</h2><div id="favBox"></div></div>
+  </section>
+
+  <section id="msg" class="page">
+    <div class="card">
+      <h2>留言板</h2>
+      <div id="messages"></div>
+      <label>你的名字<input id="msgName" maxlength="20" placeholder="怎么称呼你"></label>
+      <label>留言内容<textarea id="msgText" placeholder="说点什么吧～"></textarea></label>
+      <button class="primary" id="sendMsg">发送留言</button>
+    </div>
+  </section>
+
+  <section id="author" class="page">
+    <div class="card" id="authorGate">
+      <h2>作者入口</h2>
+      <p class="muted">用 Supabase 账号登录（仅你自己可写，游客只读）</p>
+      <label>邮箱<input id="authorEmail" type="email" placeholder="you@example.com"></label>
+      <label>密码<input id="authorPw" type="password"></label>
+      <div class="row">
+        <button class="primary" id="unlock">登录</button>
+        <button id="signupBtn">注册账号</button>
+      </div>
+      <p class="muted" id="authTip"></p>
+    </div>
+
+    <div id="editor" class="card">
+      <h2>内容管理</h2>
+      <div class="row">
+        <button id="newPost">＋ 新文章</button>
+        <button id="editSettings">站点设置</button>
+        <button id="editMusic">音乐设置</button>
+        <button class="danger" id="logoutAuthor">退出登录</button>
+      </div>
+
+      <div id="postEditor" hidden>
+        <h3>编辑文章</h3>
+        <input id="postId" type="hidden">
+        <label>标题<input id="postTitle"></label>
+        <label>英文/副标题<input id="postEn"></label>
+        <label>正文<textarea id="postBody"></textarea></label>
+        <label>英文正文<textarea id="postEnBody"></textarea></label>
+        <label>封面图链接<input id="postCover" placeholder="https://..."></label>
+        <label>分类<input id="postCat" placeholder="生活"></label>
+        <label>类型
+          <select id="postType">
+            <option value="text">文字</option>
+            <option value="image">图片</option>
+            <option value="voice">语音/音频</option>
+          </select>
+        </label>
+        <label><span style="font-size:14px"><input type="checkbox" id="postTop" style="width:auto"> 置顶</span></label>
+        <div class="row">
+          <button class="primary" id="savePost">发布 / 更新</button>
+          <button id="cancelPost">取消</button>
+          <button class="danger" id="delPostBtn" hidden>删除</button>
+        </div>
+      </div>
+
+      <div id="settingsEditor" hidden>
+        <h3>站点设置</h3>
+        <div id="settingFields"></div>
+        <button class="primary" id="saveSettings">保存设置</button>
+      </div>
+
+      <div id="musicEditor" hidden>
+        <h3>音乐设置</h3>
+        <label>歌名<input id="musicName"></label>
+        <label>音频直链<input id="musicUrl" placeholder="https://....mp3"></label>
+        <label>平台链接<input id="musicLink"></label>
+        <button class="primary" id="saveMusic">保存音乐</button>
+      </div>
+
+      <h3>已有内容</h3>
+      <div id="managePosts"></div>
+      <h3>碎碎念</h3>
+      <div id="manageNotes"></div>
+      <div class="row">
+        <input id="noteInput" placeholder="写一条碎碎念">
+        <button class="primary" id="addNote" style="flex:0 0 auto">加</button>
+      </div>
+      <h3>留言管理</h3>
+      <div id="manageMsg"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
